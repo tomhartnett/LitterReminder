@@ -13,6 +13,7 @@ protocol NotificationService {
     func deleteNotification(_ identifier: String?)
     func registerNotifications()
     func removeAppBadge()
+    func removeNotifications(withIdentifiers identifiers: [String])
     func requestAuthorization() async throws -> Bool
     func scheduleNotification(_ dueDate: Date, occurrence: Int) async throws -> String
 }
@@ -151,6 +152,12 @@ final class DefaultNotificationService: NotificationService {
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
     }
 
+    func removeNotifications(withIdentifiers identifiers: [String]) {
+        guard !identifiers.isEmpty else { return }
+        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+        center.removeDeliveredNotifications(withIdentifiers: identifiers)
+    }
+
     private func messageForNotification(_ occurrence: Int) -> String {
         if occurrence <= 1 {
             return String(localized: "The litter box is due for cleaning")
@@ -174,6 +181,8 @@ final class PreviewNotificationService: NotificationService {
     func registerNotifications() {}
 
     func removeAppBadge() {}
+
+    func removeNotifications(withIdentifiers identifiers: [String]) {}
 
     func requestAuthorization() async throws -> Bool {
         true
